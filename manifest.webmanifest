@@ -25,5 +25,15 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Les épreuves",
+      "url": "epreuves.html"
+    },
+    {
+      "name": "Mon annonce",
+      "url": "annonce.html"
+    }
   ]
 }
