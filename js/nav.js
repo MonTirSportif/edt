@@ -140,7 +140,7 @@
     var rgd = add('https://guide.montirsportif.com/' + ((document.documentElement.lang || 'fr').slice(0, 2) === 'fr' ? '' : (document.documentElement.lang || 'fr').slice(0, 2) + '/'), ({ fr: 'Le guide', en: 'The guide', de: 'Wegweiser', es: 'La guía', it: 'La guida', pt: 'O guia' }[(document.documentElement.lang || 'fr').slice(0, 2)] || 'Le guide') + ' ↗'); rgd.target = '_blank'; rgd.rel = 'noopener';
     var rp = add('https://pistol.montirsportif.com/', 'Le site Pistolet ↗'); rp.target = '_blank'; rp.rel = 'noopener'; var rc = add('https://rifle.montirsportif.com/', 'Le site Carabine ↗'); rc.target = '_blank'; rc.rel = 'noopener';
     var rh = add('https://handi.montirsportif.com/', 'Le site Handi ↗'); rh.target = '_blank'; rh.rel = 'noopener';
-    var rc = add('https://club.montirsportif.com/', 'Le site Club ↗'); rc.target = '_blank'; rc.rel = 'noopener'; var riau = add('https://iau.montirsportif.com/', MTS_L('Le site Arbalète ↗', 'The Crossbow site (in French) ↗')); riau.target = '_blank'; riau.rel = 'noopener'; var rpv = add('https://prov.montirsportif.com/', 'Le site Prov ↗'); rpv.target = '_blank'; rpv.rel = 'noopener';
+    var rc = add('https://club.montirsportif.com/', 'Le site Club ↗'); rc.target = '_blank'; rc.rel = 'noopener'; var riau = add('https://iau.montirsportif.com/', 'Le site Arbalète ↗'); riau.target = '_blank'; riau.rel = 'noopener'; var rpv = add('https://prov.montirsportif.com/', 'Le site Prov ↗'); rpv.target = '_blank'; rpv.rel = 'noopener';
     var ra = add('https://actu.montirsportif.com/', 'Le site Actu ↗'); ra.target = '_blank'; ra.rel = 'noopener';
     document.body.appendChild(m);
 
@@ -260,7 +260,7 @@
     ['tar', 'TAR', 'Tir aux armes réglementaires', 'picto-tar-fftir.png'],
     ['handi', 'Handi', 'Handi-tir et para-tir', 'picto-handy.png'],
     ['juge', 'Juge', 'Le juge-arbitre', 'picto-juge.png'],
-    ['club', 'Club', 'La vie du club', 'picto-club.png'], ['iau', MTS_L('Arbalète', 'Crossbow'), MTS_L('L’arbalète IAU : match et field', 'IAU crossbow (in French)'), 'picto-arbalete.png'], ['prov', 'Prov', 'Les matchs en Provence', 'picto-prov.png'],
+    ['club', 'Club', 'La vie du club', 'picto-club.png'], ['iau', 'Arbalète', 'L’arbalète IAU : match et field', 'picto-arbalete.png'], ['prov', 'Prov', 'Les matchs en Provence', 'picto-prov.png'],
     ['thot', 'Thot', 'Le dieu égyptien de l’écriture', 'picto-thot.png'],
     ['actu', 'Actu', 'L’actualité du tir sportif', 'picto-actu.png']
   ];

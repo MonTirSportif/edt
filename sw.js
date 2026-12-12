@@ -1,6 +1,6 @@
 /* MonTirSportif – site École de tir : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-edt-2026-12-12-seo';
+var VERSION = 'mts-edt-2026-12-12-seo-arb';
 var PRECACHE = [
   "./",
   "a-propos.html",
@@ -47,9 +47,9 @@ var PRECACHE = [
   "img/picto-thot.webp",
   "img/sportquantum.webp",
   "js/listen.js",
-  "js/nav.js?v=20261212seo",
+  "js/nav.js?v=20261212arb",
   "img/icones.svg",
-  "js/search.js?v=20261202",
+  "js/search.js?v=20261212arb",
   "js/share.js?v=20261201b",
   "manifest.webmanifest"
 ];
