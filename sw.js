@@ -1,6 +1,6 @@
 /* MonTirSportif – site École de tir : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-edt-2026-12-22-outils-mots';
+var VERSION = 'mts-edt-2026-12-22-lien-guide-epreuves';
 var PRECACHE = [
   "./",
   "a-propos.html",
