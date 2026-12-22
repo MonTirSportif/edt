@@ -186,7 +186,7 @@
   E.mmss = function (s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
   E.minuteur = function (o) {
     var M = { i: -1, marche: false, reste: 0 }, fin = 0, t = 0, dernier = null, verrou = null;
-    function veille(on) { try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (M.marche) verrou = w; else w.release(); }, function () {}); else if (verrou) { verrou.release(); verrou = null; } } catch (e) {} }
+    function veille(on) { if (window.MTS_TIMER) { MTS_TIMER.marche(on); return; } try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { if (M.marche) verrou = w; else w.release(); }, function () {}); else if (verrou) { verrou.release(); verrou = null; } } catch (e) {} }
     function tic() {
       if (!M.marche) return; M.reste = (fin - Date.now()) / 1000;
       if (M.reste <= 0) { aller(M.i + 1, fin); return; }
@@ -198,8 +198,8 @@
       M.i = i; M.reste = ph[i].s; fin = depuis + ph[i].s * 1000; dernier = Math.ceil(ph[i].s); o.phase(M, ph[i]); o.tic(M, dernier);
     }
     function arret() { M.marche = false; clearInterval(t); veille(false); }
-    M.demarrer = function () { if (M.marche) return; E.debloquer(); M.marche = true; veille(true); if (M.i < 0 || M.i >= o.phases().length) aller(0); else { fin = Date.now() + M.reste * 1000; } clearInterval(t); t = setInterval(tic, 100); };
-    M.pause = function () { if (M.marche) M.reste = Math.max(0, (fin - Date.now()) / 1000); arret(); E.taire(); };
+    M.demarrer = function () { if (M.marche) return; E.debloquer(); M.marche = true; if (window.MTS_TIMER) MTS_TIMER.pause(false); veille(true); if (M.i < 0 || M.i >= o.phases().length) aller(0); else { fin = Date.now() + M.reste * 1000; } clearInterval(t); t = setInterval(tic, 100); };
+    M.pause = function () { if (M.marche) M.reste = Math.max(0, (fin - Date.now()) / 1000); arret(); E.taire(); if (window.MTS_TIMER) MTS_TIMER.pause(true); };
     M.aller = function (i) { aller(Math.max(0, i)); };
     M.ajouter = function (s) { if (M.i < 0) return; M.reste += s; fin += s * 1000; dernier = Math.ceil(M.marche ? (fin - Date.now()) / 1000 : M.reste); o.tic(M, dernier); };
     M.zero = function () { arret(); E.taire(); M.i = -1; M.reste = 0; };

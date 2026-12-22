@@ -181,7 +181,7 @@
     Mt = E.minuteur({
       phases: phs,
       phase: function (M, p) { E.bip(2); E.dire(p.nom + '. ' + p.s / 60 + (p.s > 60 ? ' minutes.' : ' minute.')); marquer(); setTimeout(bouton, 0); },
-      tic: function (M, s) { var P = phs(), p = P[M.i], q = P[M.i + 1]; afficher(s <= 60 && p.s > 60 ? 'charge' : '', p.nom, E.mmss(s), (s <= 60 && p.s > 60 ? 'Dernière minute. ' : '') + (q ? 'Ensuite : ' + q.nom : 'Dernier temps de la séance')); if (s === 60 && p.s > 60) { E.bip(1, 660); E.dire('Il reste une minute.'); } },
+      tic: function (M, s) { var P = phs(), p = P[M.i], q = P[M.i + 1]; afficher(s <= 60 && p.s > 60 ? 'fin' : '', p.nom, E.mmss(s), (s <= 60 && p.s > 60 ? 'Dernière minute. ' : '') + (q ? 'Ensuite : ' + q.nom : 'Dernier temps de la séance')); if (s === 60 && p.s > 60) { E.bip(1, 660); E.dire('Il reste une minute.'); } },
       fini: function () { E.bip(3); E.dire('La séance est terminée. Bravo à tous.'); afficher('', 'Séance terminée', '0:00', 'Bravo à tous !'); marquer(); bouton(); }
     });
     lt.addEventListener('change', function (e) { var k = e.target.dataset.d; if (k === undefined) return; var d = duree(), n = Math.round(+e.target.value); d[+k] = isFinite(n) ? Math.min(60, Math.max(0, n)) : DIX[+k][1]; sd.put('durees', { d: d }); zero(); });
@@ -200,25 +200,26 @@
     var regl = function () { var v = sr.get('r') || {}, o = {}; Object.keys(DEF).forEach(function (k) { o[k] = v[k] == null ? DEF[k] : v[k]; }); if (o.mode !== 'match') o.mode = 'court'; if (o.mots !== 'tirez') o.mots = 'feu'; Object.keys(LIM).forEach(function (k) { var n = Math.round(+o[k]); o[k] = isFinite(n) ? Math.min(LIM[k][1], Math.max(LIM[k][0], n)) : DEF[k]; }); return o; };
     var vue = function () { var m = regl().mode; $('ed-court').hidden = m !== 'court'; $('ed-stop').textContent = '■ ' + (regl().mots === 'tirez' ? 'Stop' : 'Cessez le tir'); $('ed-match').hidden = m !== 'match'; };
     var faire = function () {
-      var r = regl(), FEU = r.mots === 'tirez' ? 'Tirez' : 'Feu', STOP = r.mots === 'tirez' ? 'Stop' : 'Cessez le tir', L = [{ c: '', nom: 'Préparez-vous', dire: 'Préparez-vous.', s: 10 }], i;
+      var r = regl(), FEU = r.mots === 'tirez' ? 'Tirez' : 'Feu', STOP = r.mots === 'tirez' ? 'Stop' : 'Cessez le tir', L = [{ c: 'charge', nom: 'Préparez-vous', dire: 'Préparez-vous.', s: 10 }], i;
       var tir = function (nom, s, ch) { L.push({ c: 'charge', nom: 'Chargez', dire: 'Chargez', s: ch, i: nom }); L.push({ c: 'feu', nom: FEU, dire: FEU, s: s, i: nom }); };
       if (r.mode === 'court') for (i = 1; i <= r.rep; i++) { tir('Coup ' + i + ' sur ' + r.rep, r.feu, r.charge); L.push({ c: 'stop', nom: STOP, dire: STOP, s: i < r.rep ? r.repos : 5, i: i < r.rep ? 'Reposez l’arme' : 'C’était le dernier coup' }); }
       else { if (r.essai) { tir('Essais', r.essai * 60, 10); L.push({ c: 'stop', nom: STOP, dire: STOP + '. Fin des essais.', s: 30, i: 'Fin des essais, préparez le match' }); } tir('Match', r.match * 60, 10); L.push({ c: 'stop', nom: STOP, dire: STOP, s: 5, i: 'Fin du match' }); }
       return L;
     };
-    var btn = function () { $('ed-go').hidden = Mr.marche; $('ed-stop').hidden = !Mr.marche; [].forEach.call(fr.elements, function (x) { x.disabled = Mr.marche; }); };
+    var btn = function () { $('ed-go').hidden = Mr.marche; var pz = Mr.enPause; $('ed-go').hidden = Mr.marche || pz; $('ed-stop').hidden = !Mr.marche && !pz; $('ed-pause').hidden = !Mr.marche && !pz; $('ed-pause').textContent = pz ? '▶ Reprendre' : '⏸ Pause'; [].forEach.call(fr.elements, function (x) { x.disabled = Mr.marche || pz; }); };
     var pret2 = function () { var t = faire().reduce(function (a, p) { return a + p.s; }, 0); afficher('', 'Prêt', E.mmss(t), 'Durée totale'); };
     var Mr = { marche: false };
     Mr = E.minuteur({
       phases: function () { return suite; },
       phase: function (M, p) { E.bip(p.c === 'feu' ? 2 : 1, p.c === 'stop' ? 440 : 880); E.dire(p.dire); },
-      tic: function (M, s) { var p = suite[M.i]; afficher(p.c, p.nom, E.mmss(s), p.i || ''); if (s === 60 && p.c === 'feu' && p.s > 60) { E.bip(1, 660); E.dire('Il reste une minute.'); } },
+      tic: function (M, s) { var p = suite[M.i]; afficher(p.c === 'feu' && s <= 60 && p.s > 60 ? 'fin' : p.c, p.nom, E.mmss(s), p.i || ''); if (s === 60 && p.c === 'feu' && p.s > 60) { E.bip(1, 660); E.dire('Il reste une minute.'); } },
       fini: function () { afficher('stop', 'Terminé', '0:00', 'Attendez les consignes de l’encadrant'); E.dire('Terminé. Attendez les consignes de l’encadrant.'); setTimeout(btn, 0); }
     });
     fr.addEventListener('change', function () { sr.put('r', valeurs(fr)); remplir(fr, regl()); vue(); pret2(); });
     fr.addEventListener('submit', function (e) { e.preventDefault(); });
     $('ed-go').addEventListener('click', function () { suite = faire(); Mr.demarrer(); btn(); $('ed-ecran').scrollIntoView({ block: 'center' }); $('ed-stop').focus({ preventScroll: true }); });
-    $('ed-stop').addEventListener('click', function () { Mr.zero(); E.bip(3, 440); var fin = regl().mots === 'tirez' ? 'Stop' : 'Cessez le tir'; E.dire(fin); afficher('stop', fin, '–', 'Exercice arrêté. Pour reprendre, recommencez au début.'); btn(); $('ed-go').focus(); });
+    $('ed-pause').addEventListener('click', function () { if (Mr.marche) { Mr.pause(); Mr.enPause = true; } else { Mr.enPause = false; Mr.demarrer(); } btn(); });
+    $('ed-stop').addEventListener('click', function () { Mr.enPause = false; Mr.zero(); E.bip(3, 440); var fin = regl().mots === 'tirez' ? 'Stop' : 'Cessez le tir'; E.dire(fin); afficher('stop', fin, '–', 'Exercice arrêté. Pour reprendre, recommencez au début.'); btn(); $('ed-go').focus(); });
     E.reglagesVoix($('ed-voix')); remplir(fr, regl()); vue(); pret2(); btn(); sr.sync();
   }
 
