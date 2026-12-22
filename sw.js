@@ -1,12 +1,24 @@
 /* MonTirSportif – site École de tir : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-edt-2026-12-15-secu-favoris';
+var VERSION = 'mts-edt-2026-12-22-outils';
 var PRECACHE = [
   "./",
   "a-propos.html",
   "adapter-a-l-age.html",
   "animer-une-seance.html",
   "annonce.html",
+  "outils.html",
+  "carnet-de-tir.html",
+  "mes-cibles-couleur.html",
+  "ma-sequence.html",
+  "ras-le-cut.html",
+  "timer-de-seance.html",
+  "timer-de-tir.html",
+  "fiche-de-seance.html",
+  "suivi-du-groupe.html",
+  "css/outils.css?v=20261222a",
+  "js/edt-outils.js?v=20261222a",
+  "js/edt-pages.js?v=20261222a",
   "c-est-nouveau.html",
   "epreuves.html",
   "epreuves/arbalete-field.html",
@@ -47,9 +59,9 @@ var PRECACHE = [
   "img/picto-thot.webp",
   "img/sportquantum.webp",
   "js/listen.js",
-  "js/nav.js?v=20261214secu",
+  "js/nav.js?v=20261222a",
   "img/icones.svg",
-  "js/search.js?v=20261212arbq14",
+  "js/search.js?v=20261222a",
   "js/share.js?v=20261201bq14",
   "manifest.webmanifest"
 ];

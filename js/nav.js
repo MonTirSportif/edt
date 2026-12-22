@@ -39,7 +39,16 @@
     'parents-lexique-faq.html': ['Lexique et questions', 'parents-cibles-couleur.html'],
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
     'navigation.html': ['Naviguer dans le site', 'index.html'],
-    'annonce.html': ['Mon annonce', 'index.html'],
+    'outils.html': ['Mes outils', 'index.html'],
+    'carnet-de-tir.html': ['Mon carnet de tir', 'outils.html'],
+    'mes-cibles-couleur.html': ['Mes cibles couleur', 'outils.html'],
+    'ma-sequence.html': ['Ma séquence de tir', 'outils.html'],
+    'ras-le-cut.html': ['Mon Ras le cut', 'outils.html'],
+    'timer-de-seance.html': ['Le timer de séance', 'outils.html'],
+    'timer-de-tir.html': ['Le timer de tir', 'outils.html'],
+    'fiche-de-seance.html': ['Ma fiche de séance', 'outils.html'],
+    'suivi-du-groupe.html': ['Le suivi du groupe', 'outils.html'],
+    'annonce.html': ['Mon annonce', 'outils.html'],
     'a-propos.html': ['À propos', 'index.html'],
     'plan-du-site.html': ['Plan du site', 'index.html']
   };
