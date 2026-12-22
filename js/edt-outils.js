@@ -143,16 +143,39 @@
     if (!p('son', true) || !ac) return;
     for (var i = 0; i < (n || 1); i++) { var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.3; o.frequency.value = f || 880; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.001, 0.4 * p('vol', 1)), t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.25); }
   };
-  E.dire = function (t, force) {
-    if (!('speechSynthesis' in window) || (!force && !p('voix', true))) return;
-    try {
-      speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
-      u.lang = 'fr-FR'; u.voice = vs.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || vs[0] || null; u.rate = p('vit', 1); u.volume = p('vol', 1); speechSynthesis.speak(u);
-    } catch (e) {}
+  E.parle = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  var lecture = 0, bouton = null, tl = 0, courant = null;
+  function relacher() { if (bouton) { bouton.textContent = bouton.dataset.lib; bouton.setAttribute('aria-pressed', 'false'); bouton = null; } }
+  E.taire = function () { lecture++; clearTimeout(tl); relacher(); try { speechSynthesis.cancel(); } catch (e) {} };
+  /* lit une liste de phrases l'une après l'autre (courtes : Chrome coupe les textes longs) */
+  E.lire = function (phrases, o) {
+    o = o || {}; E.taire(); var n = lecture, i = 0;
+    phrases = phrases.map(function (t) { return String(t).replace(/[\u2190-\u2bff\ufe0f]|[\ud83c-\ud83e][\udc00-\udfff]/g, ' ').replace(/ · /g, ', ').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    function suite() {
+      if (n !== lecture) return; clearTimeout(tl);
+      if (i >= phrases.length) { relacher(); if (o.fin) o.fin(); return; }
+      var t = phrases[i++], fait = false, apres = function () { if (fait || n !== lecture) return; fait = true; clearTimeout(tl); if (o.pause && i < phrases.length) tl = setTimeout(suite, o.pause); else suite(); };
+      try {
+        var u = courant = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+        u.lang = 'fr-FR'; u.voice = vs.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || vs[0] || null; u.rate = p('vit', 1); u.volume = p('vol', 1); u.onend = u.onerror = apres;
+        speechSynthesis.speak(u); tl = setTimeout(apres, 4000 + t.length * 160 / p('vit', 1)); /* secours si l'appareil ne signale pas la fin */
+      } catch (e) { apres(); }
+    }
+    suite();
   };
-  E.taire = function () { try { speechSynthesis.cancel(); } catch (e) {} };
-  E.reglagesVoix = function (box) {
-    box.innerHTML = '<div class="ed-ligne"><label class="ed-coche"><input type="checkbox" data-p="son"' + (p('son', true) ? ' checked' : '') + '> Signaux sonores</label><label class="ed-coche"><input type="checkbox" data-p="voix"' + (p('voix', true) ? ' checked' : '') + '> Voix</label></div>' +
+  E.dire = function (t, force, fin) { if (!E.parle || (!force && !p('voix', true))) { if (fin) fin(); return; } E.lire([t], { fin: fin }); };
+  /* bouton Écouter / Arrêter */
+  E.ecouter = function (b, phrases, o) {
+    if (bouton === b) { E.taire(); return; }
+    E.lire(phrases, o); if (!b.dataset.lib) b.dataset.lib = b.textContent; bouton = b; b.textContent = '■ Arrêter la lecture'; b.setAttribute('aria-pressed', 'true');
+  };
+  E.phrases = function (el) { return [].map.call(el.querySelectorAll('h3,p'), function (x) { return x.textContent; }).reduce(function (a, t) { return a.concat(t.replace(/([.!?])\s+/g, '$1\n').split('\n')); }, []); };
+  E.bEcouter = function (attr) { return E.parle ? '<button type="button" ' + attr + '>🔊 Écouter</button>' : ''; };
+  window.addEventListener('pagehide', function () { E.taire(); });
+  /* quoi : « tout » (signaux et voix), « voix » (voix automatique seule), « lecture » (boutons Écouter seulement) */
+  E.reglagesVoix = function (box, quoi) {
+    quoi = quoi || 'tout'; if (!E.parle && quoi !== 'tout') { box.innerHTML = '<p>Ce navigateur ne propose pas de voix. Tout reste affiché à l’écran.</p>'; return; }
+    box.innerHTML = (quoi === 'lecture' ? '' : '<div class="ed-ligne">' + (quoi === 'tout' ? '<label class="ed-coche"><input type="checkbox" data-p="son"' + (p('son', true) ? ' checked' : '') + '> Signaux sonores</label>' : '') + '<label class="ed-coche"><input type="checkbox" data-p="voix"' + (p('voix', true) ? ' checked' : '') + '> Voix</label></div>') +
       '<div class="ed-grille"><label>Vitesse de la voix<input type="range" min="0.7" max="1.3" step="0.1" data-p="vit" value="' + p('vit', 1) + '"></label><label>Volume<input type="range" min="0.1" max="1" step="0.1" data-p="vol" value="' + p('vol', 1) + '"></label></div>' +
       '<div class="ed-ligne"><button type="button" id="ed-test">🔊 Tester la voix</button></div><p class="ed-note">Pour une écoute confortable, testez avec une enceinte Bluetooth. Sur iPhone, désactivez le mode silencieux.</p>';
     box.addEventListener('input', function (e) { var k = e.target.dataset.p; if (!k) return; E.pref(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); if (k === 'voix' && !e.target.checked) E.taire(); });

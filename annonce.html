@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/site.css?v=20261213stab2">
 <style>.tile .soon{margin-top:.3rem;font-weight:700;color:var(--t);font-size:.75rem;letter-spacing:.04em;text-transform:uppercase}.vt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:1rem}.vt{margin:0}.vt .yt{margin:0;max-width:none}.vt figcaption{font-size:.85rem;margin-top:.35rem;line-height:1.35}.cib{display:inline-block;width:1.1rem;height:1.1rem;border-radius:50%;border:2px solid #1b2430;vertical-align:-.2rem;margin-right:.4rem}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"MonTirSportif – École de tir","item":"https://edt.montirsportif.com/"},{"@type":"ListItem","position":2,"name":"Mon annonce","item":"https://edt.montirsportif.com/annonce.html"}]}</script>
+<link rel="stylesheet" href="css/outils.css?v=20261222b">
 <link rel="stylesheet" href="https://pistol.montirsportif.com/css/mts-commun.css">
 </head>
 <body>
@@ -106,7 +107,7 @@ html.mts-big #annonce-app #an .hist div{font-size:0.92rem}
 html.mts-big #annonce-app #an .chart text{font-size:12px}
 @media print{#an button,#an .tags,#an select,#an input,#an .step{display:none!important}#an .card{break-inside:avoid;border:1px solid #999}#an .two{grid-template-columns:1fr 1fr}}
 </style><main class="view on" id="annonce-app" style="--acc:#e0601f"><div class="theme-head"><img class="th-illus" src="img/illus/annonce.svg" alt="" width="400" height="300"><a class="back" href="index.html">← Retour</a><div class="kicker">Les outils › L'annonce</div><h1>Mon annonce</h1>
-<p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-08">Mis à jour le 8 décembre 2026</time></p><p class="lead">Avant de regarder la cible, touchez l'endroit où vous pensez que le coup est parti, puis l'impact réel. L'application compare, coup après coup : annonces justes, écart moyen, tendance, valeur annoncée et valeur réelle, et suit vos progrès d'une séance à l'autre. Tout reste dans votre navigateur.</p><nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#ma-seance">Ma séance</a></li><li><a href="#coup-par-coup">Coup par coup</a></li><li><a href="#mes-seances">Mes séances</a></li><li><a href="#comment-s-en-servir">Comment s'en servir</a></li></ul></nav></div>
+<p class="maj" style="font-size:.85rem;color:var(--mut,#5a6676);margin:.2rem 0 .6rem"><time datetime="2026-12-22">Mis à jour le 22 décembre 2026</time></p><p class="lead">Avant de regarder la cible, touchez l'endroit où vous pensez que le coup est parti, puis l'impact réel. L'application compare, coup après coup : annonces justes, écart moyen, tendance, valeur annoncée et valeur réelle, et suit vos progrès d'une séance à l'autre. Tout reste dans votre navigateur.</p><nav class="somm" aria-label="Sommaire"><p class="somm-t">Sommaire</p><ul><li><a href="#ma-seance">Ma séance</a></li><li><a href="#coup-par-coup">Coup par coup</a></li><li><a href="#mes-seances">Mes séances</a></li><li><a href="#comment-s-en-servir">Comment s'en servir</a></li></ul></nav></div>
 <section class="first" id="an-seance">
 <div id="an">
   <div class="card">
@@ -214,6 +215,7 @@ html.mts-big #annonce-app #an .chart text{font-size:12px}
   </div>
 </div>
 <p class="haut-page" style="text-align:right;margin:1rem 0 0;font-size:.9rem"><a href="#top">↑ Haut de page</a></p></section>
+<section id="voix"><div class="ed" style="max-width:none"><h2>La voix</h2><p>La voix peut dire le résultat de chaque coup : annoncé, réel, écart. Au pas de tir, mettez des écouteurs ou coupez-la pour ne pas gêner les autres.</p><div class="card" style="width:auto"><label class="ed-coche" style="flex-flow:row nowrap"><input type="checkbox" id="ed-an-auto" disabled><span>Dire le résultat après chaque coup</span></label></div><div class="card" id="ed-voix" style="width:auto"></div></div></section>
 <p class="print-src" style="margin-top:8mm;font-size:9pt;color:#444">MonTirSportif – https://edt.montirsportif.com/annonce.html</p></main>
 <footer> <img class="footlogo" src="img/logo.webp" alt="MonTirSportif" width="700" height="449"> <p><b>MonTirSportif</b> — La passion du tir et du partage. Nous écrire : <a href="mailto:contact@MonTirSportif.fr">contact@MonTirSportif.fr</a></p>
 <p class="foot-links"><a href="c-est-nouveau.html">C’est nouveau</a> · <a href="plan-du-site.html">Plan du site</a> · <a href="a-propos.html">À propos</a> · <a href="https://pistol.montirsportif.com/bensport.html" target="_blank" rel="noopener">bensport</a></p>
@@ -427,5 +429,7 @@ render();applyBig();
 <script src="js/nav.js?v=20261222a" defer></script>
 <script src="js/search.js?v=20261222a" data-base=""></script>
 <script src="js/listen.js"></script>
+<script src="js/edt-outils.js?v=20261222b"></script>
+<script src="js/annonce-voix.js?v=20261222b"></script>
 </body>
 </html>

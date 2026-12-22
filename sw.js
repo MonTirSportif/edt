@@ -1,6 +1,6 @@
 /* MonTirSportif – site École de tir : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-edt-2026-12-22-outils';
+var VERSION = 'mts-edt-2026-12-22-outils-voix';
 var PRECACHE = [
   "./",
   "a-propos.html",
@@ -16,9 +16,10 @@ var PRECACHE = [
   "timer-de-tir.html",
   "fiche-de-seance.html",
   "suivi-du-groupe.html",
-  "css/outils.css?v=20261222a",
-  "js/edt-outils.js?v=20261222a",
-  "js/edt-pages.js?v=20261222a",
+  "css/outils.css?v=20261222b",
+  "js/edt-outils.js?v=20261222b",
+  "js/edt-pages.js?v=20261222b",
+  "js/annonce-voix.js?v=20261222b",
   "c-est-nouveau.html",
   "epreuves.html",
   "epreuves/arbalete-field.html",

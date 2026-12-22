@@ -16,18 +16,20 @@
     function neuf() { id = null; f.reset(); champ(f, 'date').value = E.jour(); $('ed-ok').textContent = o.creer; $('ed-annul').hidden = true; }
     function rendre() {
       var d = st.liste().sort(parDate);
-      l.innerHTML = d.length ? d.map(function (x) { return '<article class="ed-fiche"><h3>' + esc(E.date(x.date)) + '</h3>' + o.vue(x) + '<div class="ed-ligne"><button type="button" data-mod="' + esc(x.id) + '">Modifier</button><button type="button" class="ed-suppr" data-del="' + esc(x.id) + '">Supprimer</button></div></article>'; }).join('') : '<p>' + o.vide + '</p>';
+      l.innerHTML = d.length ? d.map(function (x) { return '<article class="ed-fiche"><h3>' + esc(E.date(x.date)) + '</h3>' + o.vue(x) + '<div class="ed-ligne">' + E.bEcouter('data-lire="1"') + '<button type="button" data-mod="' + esc(x.id) + '">Modifier</button><button type="button" class="ed-suppr" data-del="' + esc(x.id) + '">Supprimer</button></div></article>'; }).join('') : '<p>' + o.vide + '</p>';
       if ($('ed-csv')) $('ed-csv').hidden = !d.length; if (o.apres) o.apres(d);
     }
     f.addEventListener('submit', function (e) { e.preventDefault(); st.put(id || E.id(), valeurs(f)); neuf(); rendre(); $('ed-msg').textContent = 'C’est noté.'; setTimeout(function () { $('ed-msg').textContent = ''; }, 4000); });
     $('ed-annul').addEventListener('click', neuf);
     l.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.mod) { id = b.dataset.mod; remplir(f, st.get(id) || {}); $('ed-ok').textContent = 'Enregistrer les changements'; $('ed-annul').hidden = false; f.scrollIntoView({ block: 'start' }); champ(f, 'date').focus({ preventScroll: true }); }
+      if (b.dataset.lire) E.ecouter(b, E.phrases(b.closest('.ed-fiche')));
+      else if (b.dataset.mod) { id = b.dataset.mod; remplir(f, st.get(id) || {}); $('ed-ok').textContent = 'Enregistrer les changements'; $('ed-annul').hidden = false; f.scrollIntoView({ block: 'start' }); champ(f, 'date').focus({ preventScroll: true }); }
       else if (b.dataset.del) E.confirmer(b, function () { if (id === b.dataset.del) neuf(); st.del(b.dataset.del); rendre(); });
     });
     if ($('ed-csv')) $('ed-csv').addEventListener('click', function () { E.csv(o.fichier, [o.cols.map(function (c) { return c[1]; })].concat(st.liste().sort(parDate).map(function (x) { return o.cols.map(function (c) { return x[c[0]]; }); }))); });
-    return function (cle) { if (st) st.fermer(); st = E.store(cle, rendre); neuf(); rendre(); st.sync(); };
+    E.reglagesVoix($('ed-voix'), 'lecture');
+    return function (cle) { E.taire(); if (st) st.fermer(); st = E.store(cle, rendre); neuf(); rendre(); st.sync(); };
   }
 
   /* ---- 1. carnet de tir ---- */
@@ -63,14 +65,20 @@
         var v = sc.get(c[0]) || {};
         return '<div class="card"><h3><span class="ed-pastille" style="background:' + c[2] + '"></span>' + c[1] + ' · ' + c[3] + (v.date ? ' <span class="ed-ok">✓ obtenue</span>' : '') + '</h3><p>' + c[4] + '</p><fieldset><legend>Ce que je sais faire</legend>' +
           OBJ.map(function (o) { return '<label class="ed-coche"><input type="checkbox" data-c="' + c[0] + '" data-k="' + o[0] + '"' + (v[o[0]] ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('') +
-          '</fieldset><label>Cible obtenue au club le<input type="date" data-c="' + c[0] + '" data-k="date" value="' + esc(v.date || '') + '"></label></div>';
+          '</fieldset><label>Cible obtenue au club le<input type="date" data-c="' + c[0] + '" data-k="date" value="' + esc(v.date || '') + '"></label>' + E.bEcouter('data-lire="' + c[0] + '"') + '</div>';
       }).join('');
     };
+    lc.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lire]'); if (!b) return; var c = CIB.filter(function (x) { return x[0] === b.dataset.lire; })[0], v = sc.get(c[0]) || {};
+      var su = OBJ.filter(function (o) { return v[o[0]]; }), re = OBJ.filter(function (o) { return !v[o[0]]; }), nom = function (o) { return o[1].toLowerCase(); };
+      E.ecouter(b, ['Cible ' + c[1].toLowerCase() + '. ' + c[3] + '.', c[4], su.length ? 'Réussi : ' + su.map(nom).join(', ') + '.' : '', v.date ? 'Cible obtenue le ' + E.date(v.date) + '. Bravo !' : re.length ? 'À travailler : ' + re.map(nom).join(', ') + '.' : 'Tout est coché : parlez-en à l’encadrant.']);
+    });
+    E.reglagesVoix($('ed-voix'), 'lecture');
     lc.addEventListener('change', function (e) {
       var d = e.target.dataset; if (!d.c) return; var v = sc.get(d.c) || {}, o = { c: !!v.c, g: !!v.g, r: !!v.r, date: v.date || '' };
       o[d.k] = d.k === 'date' ? e.target.value : e.target.checked; sc.put(d.c, o); rendreC(); var x = lc.querySelector('[data-c="' + d.c + '"][data-k="' + d.k + '"]'); if (x) x.focus();
     });
-    E.enfants(function (id) { if (sc) sc.fermer(); sc = E.store('edt:cibles:' + id, rendreC); rendreC(); sc.sync(); });
+    E.enfants(function (id) { E.taire(); if (sc) sc.fermer(); sc = E.store('edt:cibles:' + id, rendreC); rendreC(); sc.sync(); });
   }
 
   /* ---- 3. séquence de tir ---- */
@@ -88,9 +96,12 @@
       }).join('');
       $('ed-plus').disabled = e.length >= 15; $('ed-go').disabled = !e.length;
     };
+    var ta = 0, auto = $('ed-auto'); auto.value = String(E.pref('auto') || 0);
+    auto.addEventListener('change', function () { E.pref('auto', +auto.value); });
     var montrer = function () {
-      var e = et(); if (pas >= e.length) { pas = -1; ecran.hidden = true; $('ed-go').focus(); return; }
+      clearTimeout(ta); E.taire(); var e = et(); if (pas < 0 || pas >= e.length) { pas = -1; ecran.hidden = true; $('ed-go').focus(); return; }
       ecran.hidden = false; $('ed-pas-c').innerHTML = svg(e[pas][0]) + '<p>' + esc(e[pas][1]) + '</p><p class="ed-note" style="font-size:1rem">Étape ' + (pas + 1) + ' sur ' + e.length + '</p>'; $('ed-suiv').textContent = pas === e.length - 1 ? 'Terminé' : 'Étape suivante →';
+      var moi = pas; E.dire(e[pas][1] || 'Étape ' + (pas + 1), false, function () { var s = +E.pref('auto') || 0; if (s && pas === moi) ta = setTimeout(function () { if (pas === moi) { pas++; montrer(); } }, s * 1000); });
     };
     ls.addEventListener('change', function (ev) { var d = ev.target.dataset, e = et(), i; if (d.t !== undefined) { i = +d.t; e[i][1] = ev.target.value.trim(); } else if (d.i !== undefined) { i = +d.i; e[i][0] = ev.target.value; } else return; sauver(e); });
     ls.addEventListener('click', function (ev) {
@@ -102,7 +113,8 @@
     $('ed-go').addEventListener('click', function () { pas = 0; montrer(); ecran.scrollIntoView({ block: 'center' }); $('ed-suiv').focus({ preventScroll: true }); });
     $('ed-suiv').addEventListener('click', function () { pas++; montrer(); });
     $('ed-stop').addEventListener('click', function () { pas = 999; montrer(); });
-    E.enfants(function (id) { if (ss) ss.fermer(); ecran.hidden = true; ss = E.store('edt:sequence:' + id, rendreS); rendreS(); ss.sync(); });
+    E.reglagesVoix($('ed-voix'), 'voix');
+    E.enfants(function (id) { if (ss) ss.fermer(); clearTimeout(ta); E.taire(); pas = -1; ecran.hidden = true; ss = E.store('edt:sequence:' + id, rendreS); rendreS(); ss.sync(); });
   }
 
   /* ---- 4. Ras le cut : données lues sur le site Préparation (js/ras-le-cut-data.js) ---- */
@@ -111,6 +123,8 @@
     if (!R) { res.innerHTML = '<p>Les scores ne sont pas accessibles pour le moment. Vérifiez votre connexion, puis rechargez la page.</p>'; [].forEach.call(document.querySelectorAll('#ed-choix select, #ed-form button, #ed-form input'), function (x) { x.disabled = true; }); }
     else {
       var EP = Object.keys(R).filter(function (e) { return !/HP|SH1|SH2|R11/.test(e); }), nomE = function (e) { return e.replace(/\s*Ecoles de Tir$/, '').replace(/10 mètres|10M/, '10 m'); };
+      var dit = [];
+      res.addEventListener('click', function (e) { var b = e.target.closest('[data-lire]'); if (b) E.ecouter(b, dit); });
       var choix = function () { return sk && sk.get('choix') || {}; };
       var remplirC = function (c) { var k = Object.keys(R[fe.value]); fc.innerHTML = k.map(function (x) { return '<option value="' + x + '">' + esc(CATL[x] || x) + '</option>'; }).join(''); if (k.indexOf(c) >= 0) fc.value = c; };
       fe.innerHTML = EP.map(function (e) { return '<option value="' + esc(e) + '">' + esc(nomE(e)) + '</option>'; }).join('');
@@ -129,7 +143,8 @@
           var ok = comp(r), e = moy == null ? 0 : Math.round((moy - r[3]) * 10) / 10;
           return '<tr><th scope="row">' + r[0] + '</th><td>' + fmt(r[3]) + (ok ? '' : ' *') + '</td><td>' + (r[4] >= 100 ? 'tous' : fmt(r[4]) + ' %') + '</td>' + (moy == null ? '' : '<td>' + (ok ? (e > 0 ? '+' : e < 0 ? '−' : '') + fmt(Math.abs(e)) : 'non comparable') + '</td>') + '</tr>';
         }).join('') + '</tbody></table></div>' + (rows.every(comp) ? '' : '<p class="ed-note">* Les scores de cette saison sont d’un autre ordre de grandeur : le match n’avait sans doute pas le même nombre de plombs. Ne les comparez pas.</p>') + (der[4] >= 100 ? '<p class="ed-note">En ' + der[0] + ', tous les participants des régionaux entraient dans le quota : le score indiqué est le plus bas relevé.</p>' : '');
-        res.innerHTML = h;
+        res.innerHTML = h + E.bEcouter('data-lire="1"');
+        dit = [nomE(fe.value) + ', ' + (CATL[fc.value] || fc.value) + '.', 'Le Ras le cut ' + der[0] + ' était de ' + fmt(der[3]) + ' points.'].concat(moy == null ? ['Ajoutez un score de match pour vous situer.'] : ['Votre moyenne est de ' + fmt(moy) + ' points, sur ' + ms.length + ' match' + (ms.length > 1 ? 's' : '') + '.', (res.querySelector('.ed-ok,.ed-ko') || {}).textContent || '']);
         $('ed-liste').innerHTML = ms.length ? ms.map(function (x) { return '<div class="ed-fiche"><h3>' + esc(E.date(x.date)) + ' : ' + fmt(+x.s || 0) + '</h3>' + (x.l ? '<p>' + esc(x.l) + '</p>' : '') + '<button type="button" class="ed-suppr" data-del="' + esc(x.id) + '">Supprimer</button></div>'; }).join('') : '<p>Aucun score pour cette épreuve et cette catégorie.</p>';
       };
       fe.addEventListener('change', function () { sk.put('choix', { e: fe.value, c: choix().c || '' }); rendreK(); });
@@ -140,7 +155,8 @@
       });
       $('ed-liste').addEventListener('click', function (e) { var b = e.target.closest('[data-del]'); if (b) E.confirmer(b, function () { sk.del(b.dataset.del); rendreK(); }); });
       champ(fk, 'date').value = E.jour();
-      E.enfants(function (id) { if (sk) sk.fermer(); sk = E.store('edt:cut:' + id, rendreK); rendreK(); sk.sync(); });
+      E.reglagesVoix($('ed-voix'), 'lecture');
+      E.enfants(function (id) { E.taire(); if (sk) sk.fermer(); sk = E.store('edt:cut:' + id, rendreK); rendreK(); sk.sync(); });
     }
   }
 
@@ -230,7 +246,7 @@
     var seances = function () { return sg.liste().filter(function (x) { return x.t === 's' && Array.isArray(x.p) && x.p.length; }).sort(parDate); };
     var rendreG = function () {
       var J = jeunes(), S = seances(), auj = sg.get('s-' + jour) || { p: [] };
-      $('ed-presence').innerHTML = J.length ? '<fieldset><legend>Présents</legend>' + J.map(function (j) { return '<label class="ed-coche"><input type="checkbox" data-j="' + esc(j.id) + '"' + (auj.p.indexOf(j.id) >= 0 ? ' checked' : '') + '> ' + esc(j.nom) + '</label>'; }).join('') + '</fieldset><p><b>' + J.filter(function (j) { return auj.p.indexOf(j.id) >= 0; }).length + '</b> sur ' + J.length + '</p>' : '<p>Ajoutez d’abord les jeunes du groupe, un peu plus bas.</p>';
+      $('ed-presence').innerHTML = J.length ? '<fieldset><legend>Présents</legend>' + J.map(function (j) { return '<label class="ed-coche"><input type="checkbox" data-j="' + esc(j.id) + '"' + (auj.p.indexOf(j.id) >= 0 ? ' checked' : '') + '> ' + esc(j.nom) + '</label>'; }).join('') + '</fieldset><p><b>' + J.filter(function (j) { return auj.p.indexOf(j.id) >= 0; }).length + '</b> sur ' + J.length + '</p>' + (E.parle ? '<div class="ed-ligne"><button type="button" data-lire="appel">🔊 Faire l’appel</button><button type="button" data-lire="bilan">🔊 Écouter les présents</button></div>' : '') : '<p>Ajoutez d’abord les jeunes du groupe, un peu plus bas.</p>';
       $('ed-liste').innerHTML = J.length ? '<div class="ed-tab" tabindex="0" role="region" aria-label="Les jeunes du groupe"><table><thead><tr><th scope="col">Jeune</th><th scope="col">Dernière cible obtenue</th><th scope="col">Présences</th><th scope="col">Action</th></tr></thead><tbody>' + J.map(function (j) {
         return '<tr><th scope="row">' + esc(j.nom) + '</th><td><select data-coul="' + esc(j.id) + '" aria-label="Cible de ' + esc(j.nom) + '">' + COUL.map(function (c, i) { return '<option value="' + i + '"' + (+j.c === i ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></td><td>' + S.filter(function (s) { return s.p.indexOf(j.id) >= 0; }).length + ' / ' + S.length + '</td><td><button type="button" class="ed-suppr" data-del="' + esc(j.id) + '">Retirer</button></td></tr>';
       }).join('') + '</tbody></table></div>' : '<p>Le groupe est vide.</p>';
@@ -238,6 +254,12 @@
     };
     var sg = E.store('edt:groupe', rendreG);
     $('ed-date').value = jour; $('ed-date').addEventListener('change', function () { jour = this.value || E.jour(); this.value = jour; rendreG(); });
+    $('ed-presence').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lire]'); if (!b) return; var J = jeunes(), P = (sg.get('s-' + jour) || { p: [] }).p, nom = function (j) { return j.nom; }, la = J.filter(function (j) { return P.indexOf(j.id) >= 0; }), non = J.filter(function (j) { return P.indexOf(j.id) < 0; });
+      if (b.dataset.lire === 'appel') E.ecouter(b, J.map(nom), { pause: 2500 });
+      else E.ecouter(b, [la.length ? la.length + ' présent' + (la.length > 1 ? 's' : '') + ' : ' + la.map(nom).join(', ') + '.' : 'Aucun présent.', la.length && non.length ? 'Non cochés : ' + non.map(nom).join(', ') + '.' : '']);
+    });
+    E.reglagesVoix($('ed-voix'), 'lecture');
     $('ed-presence').addEventListener('change', function (e) {
       var k = e.target.dataset.j; if (!k) return; var s = sg.get('s-' + jour), p = s ? s.p.filter(function (x) { return x !== k && sg.get(x); }) : []; if (e.target.checked) p.push(k);
       sg.put('s-' + jour, { t: 's', date: jour, p: p }); rendreG(); var x = $('ed-presence').querySelector('[data-j="' + k + '"]'); if (x) x.focus();
