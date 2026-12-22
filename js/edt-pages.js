@@ -195,15 +195,15 @@
 
   /* ---- 6. timer de tir ---- */
   if (page === 'timer-tir') {
-    var DEF = { mode: 'court', charge: 20, feu: 6, repos: 15, rep: 5, essai: 5, match: 15 }, sr = E.store('edt:timer-tir', function () { if (!Mr.marche) { remplir(fr, regl()); vue(); pret2(); } }), fr = $('ed-form'), suite = [];
+    var DEF = { mode: 'court', mots: 'feu', charge: 20, feu: 6, repos: 15, rep: 5, essai: 5, match: 15 }, sr = E.store('edt:timer-tir', function () { if (!Mr.marche) { remplir(fr, regl()); vue(); pret2(); } }), fr = $('ed-form'), suite = [];
     var LIM = { charge: [5, 120], feu: [2, 60], repos: [5, 120], rep: [1, 20], essai: [0, 20], match: [1, 75] };
-    var regl = function () { var v = sr.get('r') || {}, o = {}; Object.keys(DEF).forEach(function (k) { o[k] = v[k] == null ? DEF[k] : v[k]; }); if (o.mode !== 'match') o.mode = 'court'; Object.keys(LIM).forEach(function (k) { var n = Math.round(+o[k]); o[k] = isFinite(n) ? Math.min(LIM[k][1], Math.max(LIM[k][0], n)) : DEF[k]; }); return o; };
-    var vue = function () { var m = regl().mode; $('ed-court').hidden = m !== 'court'; $('ed-match').hidden = m !== 'match'; };
+    var regl = function () { var v = sr.get('r') || {}, o = {}; Object.keys(DEF).forEach(function (k) { o[k] = v[k] == null ? DEF[k] : v[k]; }); if (o.mode !== 'match') o.mode = 'court'; if (o.mots !== 'tirez') o.mots = 'feu'; Object.keys(LIM).forEach(function (k) { var n = Math.round(+o[k]); o[k] = isFinite(n) ? Math.min(LIM[k][1], Math.max(LIM[k][0], n)) : DEF[k]; }); return o; };
+    var vue = function () { var m = regl().mode; $('ed-court').hidden = m !== 'court'; $('ed-stop').textContent = '■ ' + (regl().mots === 'tirez' ? 'Stop' : 'Cessez le tir'); $('ed-match').hidden = m !== 'match'; };
     var faire = function () {
-      var r = regl(), L = [{ c: '', nom: 'Préparez-vous', dire: 'Préparez-vous.', s: 10 }], i;
-      var tir = function (nom, s, ch) { L.push({ c: 'charge', nom: 'Chargez', dire: 'Chargez', s: ch, i: nom }); L.push({ c: 'feu', nom: 'Feu', dire: 'Feu', s: s, i: nom }); };
-      if (r.mode === 'court') for (i = 1; i <= r.rep; i++) { tir('Coup ' + i + ' sur ' + r.rep, r.feu, r.charge); L.push({ c: 'stop', nom: 'Cessez le tir', dire: 'Cessez le tir', s: i < r.rep ? r.repos : 5, i: i < r.rep ? 'Reposez l’arme' : 'C’était le dernier coup' }); }
-      else { if (r.essai) { tir('Essais', r.essai * 60, 10); L.push({ c: 'stop', nom: 'Cessez le tir', dire: 'Cessez le tir. Fin des essais.', s: 30, i: 'Fin des essais, préparez le match' }); } tir('Match', r.match * 60, 10); L.push({ c: 'stop', nom: 'Cessez le tir', dire: 'Cessez le tir', s: 5, i: 'Fin du match' }); }
+      var r = regl(), FEU = r.mots === 'tirez' ? 'Tirez' : 'Feu', STOP = r.mots === 'tirez' ? 'Stop' : 'Cessez le tir', L = [{ c: '', nom: 'Préparez-vous', dire: 'Préparez-vous.', s: 10 }], i;
+      var tir = function (nom, s, ch) { L.push({ c: 'charge', nom: 'Chargez', dire: 'Chargez', s: ch, i: nom }); L.push({ c: 'feu', nom: FEU, dire: FEU, s: s, i: nom }); };
+      if (r.mode === 'court') for (i = 1; i <= r.rep; i++) { tir('Coup ' + i + ' sur ' + r.rep, r.feu, r.charge); L.push({ c: 'stop', nom: STOP, dire: STOP, s: i < r.rep ? r.repos : 5, i: i < r.rep ? 'Reposez l’arme' : 'C’était le dernier coup' }); }
+      else { if (r.essai) { tir('Essais', r.essai * 60, 10); L.push({ c: 'stop', nom: STOP, dire: STOP + '. Fin des essais.', s: 30, i: 'Fin des essais, préparez le match' }); } tir('Match', r.match * 60, 10); L.push({ c: 'stop', nom: STOP, dire: STOP, s: 5, i: 'Fin du match' }); }
       return L;
     };
     var btn = function () { $('ed-go').hidden = Mr.marche; $('ed-stop').hidden = !Mr.marche; [].forEach.call(fr.elements, function (x) { x.disabled = Mr.marche; }); };
@@ -218,7 +218,7 @@
     fr.addEventListener('change', function () { sr.put('r', valeurs(fr)); remplir(fr, regl()); vue(); pret2(); });
     fr.addEventListener('submit', function (e) { e.preventDefault(); });
     $('ed-go').addEventListener('click', function () { suite = faire(); Mr.demarrer(); btn(); $('ed-ecran').scrollIntoView({ block: 'center' }); $('ed-stop').focus({ preventScroll: true }); });
-    $('ed-stop').addEventListener('click', function () { Mr.zero(); E.bip(3, 440); E.dire('Cessez le tir'); afficher('stop', 'Cessez le tir', '–', 'Exercice arrêté. Pour reprendre, recommencez au début.'); btn(); $('ed-go').focus(); });
+    $('ed-stop').addEventListener('click', function () { Mr.zero(); E.bip(3, 440); var fin = regl().mots === 'tirez' ? 'Stop' : 'Cessez le tir'; E.dire(fin); afficher('stop', fin, '–', 'Exercice arrêté. Pour reprendre, recommencez au début.'); btn(); $('ed-go').focus(); });
     E.reglagesVoix($('ed-voix')); remplir(fr, regl()); vue(); pret2(); btn(); sr.sync();
   }
 
