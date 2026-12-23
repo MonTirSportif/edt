@@ -177,7 +177,7 @@
     quoi = quoi || 'tout'; if (!E.parle && quoi !== 'tout') { box.innerHTML = '<p>Ce navigateur ne propose pas de voix. Tout reste affiché à l’écran.</p>'; return; }
     box.innerHTML = (quoi === 'lecture' ? '' : '<div class="ed-ligne">' + (quoi === 'tout' ? '<label class="ed-coche"><input type="checkbox" data-p="son"' + (p('son', true) ? ' checked' : '') + '> Signaux sonores</label>' : '') + '<label class="ed-coche"><input type="checkbox" data-p="voix"' + (p('voix', true) ? ' checked' : '') + '> Voix</label></div>') +
       '<div class="ed-grille"><label>Vitesse de la voix<input type="range" min="0.7" max="1.3" step="0.1" data-p="vit" value="' + p('vit', 1) + '"></label><label>Volume<input type="range" min="0.1" max="1" step="0.1" data-p="vol" value="' + p('vol', 1) + '"></label></div>' +
-      '<div class="ed-ligne"><button type="button" id="ed-test">🔊 Tester la voix</button></div><p class="ed-note">Pour une écoute confortable, testez avec une enceinte Bluetooth. Sur iPhone, désactivez le mode silencieux.</p>';
+      '<div class="ed-ligne"><button type="button" id="ed-test">🔊 Tester la voix</button></div><p class="ed-note">' + (quoi === 'lecture' ? '' : 'Pour une écoute confortable, testez avec une enceinte Bluetooth. ') + 'Sur iPhone, désactivez le mode silencieux.</p>';
     box.addEventListener('input', function (e) { var k = e.target.dataset.p; if (!k) return; E.pref(k, e.target.type === 'checkbox' ? e.target.checked : +e.target.value); if (k === 'voix' && !e.target.checked) E.taire(); });
     E.$('ed-test').addEventListener('click', function () { E.debloquer(); E.dire(PHRASE, true); });
   };

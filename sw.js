@@ -1,6 +1,6 @@
 /* MonTirSportif – site École de tir : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-edt-2026-12-22-noms-timers';
+var VERSION = 'mts-edt-2026-12-23-ecoute';
 var PARTAGE = [
   "https://pistol.montirsportif.com/css/mts-commun.css",
   "https://pistol.montirsportif.com/js/footer-commun.js",
@@ -25,7 +25,7 @@ var PRECACHE = PARTAGE.concat([
   "fiche-de-seance.html",
   "suivi-du-groupe.html",
   "css/outils.css?v=20261222b",
-  "js/edt-outils.js?v=20261222t",
+  "js/edt-outils.js?v=20261223",
   "js/edt-pages.js?v=20261222t",
   "js/annonce-voix.js?v=20261222b",
   "c-est-nouveau.html",
